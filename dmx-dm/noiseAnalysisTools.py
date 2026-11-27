@@ -505,8 +505,8 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
         i_range_limit0 = int(len(xf) * f_range_limits[0] / (cst.fSamp / 2))
         i_range_limit1 = int(len(xf) * f_range_limits[1] / (cst.fSamp / 2))
         noise_avg_nv = spectrum[i_range_limit0:i_range_limit1].mean() * 1e9
-        lbl_noise_avg = r'Averaged noise between {0:3.0f} kHz and {1:3.0f} MHz: {2:3.1f}' + nv_sqrt_hz_txt \
-            .format(f_range_limits[0] / 1e3, f_range_limits[1] / 1e6, noise_avg_nv)
+        lbl_noise_avg = r'Averaged noise between {0:3.0f} kHz and {1:3.0f} MHz: {2:3.1f}'.format(
+            f_range_limits[0] / 1e3, f_range_limits[1] / 1e6, noise_avg_nv) + nv_sqrt_hz_txt
         ax.loglog([xf[i_range_limit0], xf[i_range_limit1]], [noise_avg_nv, noise_avg_nv], '-', color='k',
                   label=lbl_noise_avg)
 
