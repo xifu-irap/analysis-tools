@@ -534,7 +534,7 @@ def read_fwVersion_dmxModel(path: str) -> Tuple[str, int, Any]:
         f
         for f in os.listdir(path)
         if os.path.isfile(os.path.join(path, f))
-        and f.startswith("Hks_DMXA")
+        and "hk" in f
         and f.endswith(".csv")
     ]
 

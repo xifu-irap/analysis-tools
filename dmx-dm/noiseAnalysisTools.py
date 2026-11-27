@@ -76,7 +76,7 @@ def power_spectrum_from_dumps(data_path, npts, win_name="none"):
 
     files = [f for f in os.listdir(data_path) \
              if os.path.isfile(os.path.join(data_path, f)) \
-             and f.startswith("dump_") and f.endswith(".h5")]
+             and "dump" in f and f.endswith(".h5")]
 
     if len(files) == 0:
         print('No dump files to process')
