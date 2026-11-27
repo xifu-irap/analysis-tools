@@ -559,6 +559,7 @@ def read_fwVersion_dmxModel(path: str) -> Tuple[str, int, Any]:
         for f in os.listdir(path)
         if os.path.isfile(os.path.join(path, f))
         and "hk" in f
+        and "DMX" in f
         and f.endswith(".csv")
     ]
 
