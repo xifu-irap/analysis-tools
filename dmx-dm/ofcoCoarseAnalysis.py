@@ -67,7 +67,7 @@ def ofcoCoarseReso(verbose=False):
         # Searching scan files
         files = [f for f in os.listdir(data_path) \
                  if os.path.isfile(os.path.join(data_path, f)) \
-                 and f[:5] == "scan_" \
+                 and "scan_" in f \
                  and f[-4] == "{0:}".format(colid) \
                  and f[-3:] == ".h5"]
 

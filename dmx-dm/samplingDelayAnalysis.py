@@ -91,9 +91,7 @@ def samplingDelayAnalysis(verbose=False):
         # #######
 
         # Searching dump files
-        files = [f for f in os.listdir(data_path) \
-                 if os.path.isfile(os.path.join(data_path, f)) \
-                 and f[-3:] == ".h5" and f[:5] == "dump_"]
+        files = rddt.find_dump_files(data_path)
 
         # Reading and accumulating the dumps
         dump = np.zeros(2 * cst.nSamplesPerRow * cst.muxFactor)
@@ -122,7 +120,7 @@ def samplingDelayAnalysis(verbose=False):
         suffix = "_C{0:}.h5".format(colId)
         files = [f for f in os.listdir(data_path) \
                  if os.path.isfile(os.path.join(data_path, f)) \
-                 and f[:13] == 'SamplingDelay' and f[-6:] == suffix]
+                 and 'SamplingDelay' in f and f[-6:] == suffix]
 
         if len(files) != cst.nSamplesPerRow:
             raise ValueError('Wrong number of files ({0:} instead of {1:})'.format(len(files), cst.nSamplesPerRow))

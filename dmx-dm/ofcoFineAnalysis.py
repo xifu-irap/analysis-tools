@@ -64,9 +64,7 @@ def ofcoFineResoAndRange(test_type, verbose=False):
 
         plotFileName = os.path.join(plot_path, 'ofcoFine_' + test_type[-5:] + '_col{0:}.png'.format(colid))
 
-        files = [f for f in os.listdir(data_path) \
-                 if os.path.isfile(os.path.join(data_path, f)) \
-                 and f[-3:] == ".h5" and f[:5] == "dump_"]
+        files = rddt.find_dump_files(data_path)
 
         if len(files) == 0:
             raise ValueError('No dump files found!')

@@ -49,9 +49,7 @@ def get_dump(pathData, verbose=True):
     pix_max = cst.muxFactor - 2
 
     # Searching dump files
-    files = [f for f in os.listdir(pathData) \
-             if os.path.isfile(os.path.join(pathData, f)) \
-             and f[-3:] == ".h5" and f[:5] == "dump_"]
+    files = rddt.find_dump_files(pathData)
     if (len(files) != n_dumps):
         raise ValueError("Wrong number of dump files. Found {0:}, {1:} were expected".format(len(files, n_dumps)))
 

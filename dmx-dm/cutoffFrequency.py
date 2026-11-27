@@ -215,9 +215,7 @@ def measure_cutoffFreq(tconf: Dict[str, str], fc_feedback: float) -> None:
     ylabel = r'ADC data (V)'
 
     # getting data
-    files = [f for f in os.listdir(path_data)
-             if os.path.isfile(os.path.join(path_data, f))
-             and f[-3:] == ".h5" and f[:5] == "dump_"]
+    files = rddt.find_dump_files(path_data)
 
     if len(files) == 0:
         raise ValueError('Error, no dump files found')

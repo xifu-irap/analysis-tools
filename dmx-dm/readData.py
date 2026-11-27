@@ -165,6 +165,30 @@ def read_col_science_from_dir(
     return col_data, file_exists
 
 
+def find_dump_files(data_path: str) -> list:
+    """Return the DEMUX dump HDF5 files contained in a directory.
+
+    Parameters
+    ----------
+    data_path : str
+        Path to the data files.
+
+    Returns
+    -------
+    list
+        The names of the ``.h5`` files whose name contains "dump".
+    """
+    files = [
+        f
+        for f in os.listdir(data_path)
+        if os.path.isfile(os.path.join(data_path, f))
+        and "dump" in f
+        and f.endswith(".h5")
+    ]
+
+    return files
+
+
 def read_dump_from_hdf5(hdf5_file: str) -> Tuple[np.ndarray, np.ndarray]:
     """Read DEMUX dump data and ADC errors from an HDF5 file.
 

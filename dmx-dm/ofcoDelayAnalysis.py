@@ -84,9 +84,7 @@ def ofcoMuxDelayAnalysis(verbose=False):
         plotFileName = os.path.join(plot_path, 'ofcoMuxDelay_col{0:}.png'.format(colid))
         ylabel = 'Dump of error signal (ADU)'.format(colid)
 
-        files = [f for f in os.listdir(data_path) \
-                 if os.path.isfile(os.path.join(data_path, f)) \
-                 and f[-3:] == ".h5" and f[:5] == "dump_"]
+        files = rddt.find_dump_files(data_path)
 
         if len(files) != nb_steps:
             raise ValueError('Wrong number of files ({0:} instead of {1:})'.format(len(files), nb_steps))
