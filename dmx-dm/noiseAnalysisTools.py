@@ -46,9 +46,10 @@ nv_sqrt_hz_txt = r' nV/$\sqrt{\mathrm{Hz}}$'
 uv_sqrt_hz_at_1hz = r' µV/$\sqrt{\mathrm{Hz}}$ at 1 Hz'
 
 
-def power_spectrum_from_dumps(data_path, npts, win_name="none"):
+def power_spectrum_from_dumps(data_path, npts, win_name="none", dmx_model=None):
     """
-    Processes multiple dump files, extracts power spectrum data, and performs normalization.
+    Processes multiple dump files, extracts power spectrum data, and performs
+    normalization.
 
     This function processes dump files located in the specified directory, computes
     the power spectrum for the 4 columns, and averages the spectrum across all the files.
@@ -62,6 +63,8 @@ def power_spectrum_from_dumps(data_path, npts, win_name="none"):
             with the sampling rate and signal properties.
         win_name (str): Name of the window function to be applied during the computation.
             default="none"
+        dmx_model (str): Name of the DMX module to look for. If given, only the
+            files whose name starts with this name are processed. default=None
 
     Returns:
         tuple: A tuple containing the following:
@@ -74,7 +77,7 @@ def power_spectrum_from_dumps(data_path, npts, win_name="none"):
 
     from joblib import Parallel, delayed
 
-    files = rddt.find_dump_files(data_path)
+    files = rddt.find_dump_files(data_path, dmx_model)
 
     if len(files) == 0:
         print('No dump files to process')
@@ -110,7 +113,8 @@ def power_spectrum_from_dumps(data_path, npts, win_name="none"):
     return xf, power_spectrum, data_exists
 
 
-def power_spectrum_from_1error_column(data_path, col_id, npts, rate, win_name):
+def power_spectrum_from_1error_column(data_path, col_id, npts, rate, win_name,
+                                      dmx_model=None):
     """
     Compute the power spectrum from error data.
 
@@ -125,7 +129,10 @@ def power_spectrum_from_1error_column(data_path, col_id, npts, rate, win_name):
         data_path: Path to the directory containing error data files.
         col_id: Column identifier to differentiate error files.
         npts: Number of points used for power spectrum computation.
+        rate: Acquisition rate, either 'FROW' or 'FFRAME'.
         win_name: Name of the window function to use for spectral analysis.
+        dmx_model (str): Name of the DMX module to look for. If given, only the
+            files whose name starts with this name are processed. default=None
 
     Returns:
         Tuple containing:
@@ -140,16 +147,18 @@ def power_spectrum_from_1error_column(data_path, col_id, npts, rate, win_name):
     x_freq, power_spectrum = 0, 0  # Default values if there are no data
 
     if rate == 'FROW':  # Column data
-        data, data_exists = rddt.read_col_science_from_dir(data_path, col_id, flatten=True, remove_dc=True,
-                                                           verbose=False)
+        data, data_exists = rddt.read_col_science_from_dir(data_path, col_id, flatten=True,
+                                                           remove_dc=True, verbose=False,
+                                                           dmx_model=dmx_model)
 
         # Computing spectrum
         if data_exists:
             x_freq, power_spectrum = gt.do_power_spectrum(data, cst.fRow, npts, window=win_name)
 
     else:  # rate == 'FFRAME':  # Pixels data
-        data, data_exists = rddt.read_col_science_from_dir(data_path, col_id, flatten=False, remove_dc=True,
-                                                           verbose=False)
+        data, data_exists = rddt.read_col_science_from_dir(data_path, col_id, flatten=False,
+                                                           remove_dc=True, verbose=False,
+                                                           dmx_model=dmx_model)
 
         # Computing spectrum
         if data_exists:
@@ -164,12 +173,14 @@ def power_spectrum_from_1error_column(data_path, col_id, npts, rate, win_name):
     return x_freq, power_spectrum, data_exists
 
 
-def power_spectrum_from_error(data_path, npts, rate, win_name="none"):
+def power_spectrum_from_error(data_path, npts, rate, win_name="none",
+                              dmx_model=None):
     from joblib import Parallel, delayed
 
     results = Parallel(n_jobs=cst.nColPerDemux)(
-        delayed(power_spectrum_from_1error_column)(data_path, col_id, npts, rate, win_name) for col_id in
-        range(cst.nColPerDemux))
+        delayed(power_spectrum_from_1error_column)(
+            data_path, col_id, npts, rate, win_name, dmx_model
+        ) for col_id in range(cst.nColPerDemux))
 
     # Construction du vecteur booléen indiquant la présence de données par colonne
     data_exists = [res[2] for res in results]
@@ -400,7 +411,8 @@ def enob_to_nsd(enob, fsr, fs, reference="picpic"):
     return nsd
 
 
-def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=0, peak_detect=False, verbose=False):
+def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=0, peak_detect=False, verbose=False,
+                  dmx_model=None):
     """
     Generates and saves a spectrum plot for a given frequency and noise spectrum dataset. The plot
     includes measured data, model data (if available), and noise requirements, providing visual
@@ -415,6 +427,8 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
             setup type, acquisition rate, etc.
         lpf: (Optional) Low pass filter value applied (default is 0).
         verbose: (Optional) If True, enables additional output/logging (default is False).
+        dmx_model (str, optional): Name of the DMX module, prepended to the plot title.
+            Defaults to None.
     """
     plt.rcParams['agg.path.chunksize'] = 200
 
@@ -435,7 +449,8 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
 
     # Doing the plot
     fig, ax = plt.subplots(1, 1, figsize=(8, 6))
-    suptitle = config["setup"] + ' (Fs = ' + config["rate"] + ' in column {0:})\n'.format(col_id) \
+    module_prefix = dmx_model + ' - ' if dmx_model is not None else ''
+    suptitle = module_prefix + config["setup"] + ' (Fs = ' + config["rate"] + ' in column {0:})\n'.format(col_id) \
                + ' BXL = {0:}'.format(config["bxl"]) + ', FDBK = ' + config["fdbk"] + ', OFCO = ' + config[
                    "ofco"]
 
@@ -622,7 +637,7 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
         print("Results plotted in file ", plot_full_file_name)
 
 
-def plot_fit_spectrum(xf, col_id, config, verbose=False):
+def plot_fit_spectrum(xf, col_id, config, verbose=False, dmx_model=None):
     """
     Generates and saves a plot of the fit for noise measurements and their corresponding requirements,
     based on the provided configuration and data.
@@ -637,6 +652,8 @@ def plot_fit_spectrum(xf, col_id, config, verbose=False):
         config (dict): Configuration dictionary that includes various settings such as directory paths,
             session name, setup mode, and noise-related parameters.
         verbose (bool): If True, prints the location of the saved plot file upon completion. Defaults to False.
+        dmx_model (str, optional): Name of the DMX module, prepended to the plot title.
+            Defaults to None.
     """
 
     xlabel_log: str = r'Frequencies (Hz)'
@@ -653,7 +670,8 @@ def plot_fit_spectrum(xf, col_id, config, verbose=False):
     plot_full_file_name = os.path.join(plot_path, col_plot_file_name)
 
     fig, ax = plt.subplots(1, 1, figsize=(9, 7))
-    suptitle = config_minus_error + ' (Fs = ' + config["rate"] + ' in column {0:})\n'.format(col_id) \
+    module_prefix = dmx_model + ' - ' if dmx_model is not None else ''
+    suptitle = module_prefix + config_minus_error + ' (Fs = ' + config["rate"] + ' in column {0:})\n'.format(col_id) \
                + ' BXL = {0:}'.format(config["bxl"]) + ', FDBK = ' + config["fdbk"] + ', OFCO = ' + config["ofco"]
 
     fig.suptitle(suptitle, fontsize=12)

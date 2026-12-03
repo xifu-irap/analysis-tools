@@ -26,6 +26,7 @@
 # ---------------------------------------------------------------------------------
 
 import os
+import re
 import shutil
 from datetime import datetime
 from typing import Tuple, Union
@@ -91,6 +92,43 @@ def createdir(dirname: str) -> None:
     """
     if not os.path.isdir(dirname):
         os.mkdir(dirname)
+
+
+# -----------------------------------------------------------------------
+def get_dmx_models(config: dict, subdir: str = cst.dataDirName) -> list:
+    """Determine which DMX modules have files in a directory.
+
+    The names of the files located in the sub-directory given by ``subdir``
+    are scanned. File names start with the substring "DM_DMXY" where Y is
+    an integer between 0 and 9, or the letter "A" or "B" when the test
+    software has not identified the module. Several files per module and
+    several modules can be present in the directory.
+
+    Parameters
+    ----------
+    config : dict
+        Configuration dictionary containing the base directory path.
+    subdir : str, optional
+        Name of the sub-directory to scan, e.g. the "dataDirName" or
+        "scanDirName" constant. Defaults to the "dataDirName" constant.
+
+    Returns
+    -------
+    list of str
+        Sorted list of the DMX module names that have files.
+    """
+    dir_path = os.path.join(config["dir_path"], subdir)
+    if not os.path.isdir(dir_path):
+        return []
+
+    dmx_models = set()
+    for file_name in os.listdir(dir_path):
+        if os.path.isfile(os.path.join(dir_path, file_name)):
+            match = re.match(r"DM_DMX([0-9]|[AB])", file_name)
+            if match:
+                dmx_models.add("DM_DMX" + match.group(1))
+
+    return sorted(dmx_models)
 
 
 # -----------------------------------------------------------------------

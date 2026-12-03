@@ -147,8 +147,9 @@ def get_session_info() -> Tuple[str, int, str, str, str]:
 
 
 # ----------------------------------------------------------------------
-def get_scan_files(path_data: str, col: int = None) -> List[str]:
-    """List the scan HDF5 files of a given column.
+def get_scan_files(path_data: str, col: int = None,
+                   dmx_model: str = None) -> List[str]:
+    """List the scan HDF5 files of a given column and module.
 
     Parameters
     ----------
@@ -156,6 +157,9 @@ def get_scan_files(path_data: str, col: int = None) -> List[str]:
         Path to the scan data directory.
     col : int, optional
         Column number to filter on. If None, all scan files are returned.
+    dmx_model : str, optional
+        DMX module name to look for. If given, only the files whose name
+        starts with this name are returned.
 
     Returns
     -------
@@ -165,7 +169,8 @@ def get_scan_files(path_data: str, col: int = None) -> List[str]:
     files = [f for f in os.listdir(path_data)
              if os.path.isfile(os.path.join(path_data, f))
              and "scan_" in f
-             and f.endswith(".h5")]
+             and f.endswith(".h5")
+             and (dmx_model is None or f.startswith(dmx_model))]
     if col is not None:
         files = [f for f in files if f.endswith("{0:}.h5".format(col))]
     return files
@@ -251,9 +256,9 @@ def read_scan_data(path_data: str, files: List[str],
 
 
 # ----------------------------------------------------------------------
-def get_plot_config(scan_type: str, col: int, bxl: int, dmx_model: str,
-                    board_id: int, fw_version: int,
-                    session_name: str) -> Dict[str, object]:
+def get_plot_config(scan_type: str, col: int, bxl: int,
+                    board_id: int, fw_version: int, session_name: str,
+                    dmx_model_name: str) -> Dict[str, object]:
     """Build the plotting parameters for the given scan type and column.
 
     Parameters
@@ -264,14 +269,14 @@ def get_plot_config(scan_type: str, col: int, bxl: int, dmx_model: str,
         The DEMUX column number.
     bxl : int
         The boxcar length.
-    dmx_model : str
-        The DEMUX model.
     board_id : int
         The board identifier.
     fw_version : int
         The firmware version.
     session_name : str
         The session name.
+    dmx_model_name : str
+        The DMX module name.
 
     Returns
     -------
@@ -284,7 +289,8 @@ def get_plot_config(scan_type: str, col: int, bxl: int, dmx_model: str,
               "inl_plot_filename": None, "fig_suptitle": None,
               "fig_suptitle_dnl": None, "fig_suptitle_inl": None}
 
-    base_suptitle = ('(' + dmx_model + " {0:}".format(board_id)
+    base_suptitle = ('(' + dmx_model_name + ", " 
+                     + " {0:}".format(board_id)
                      + ", Firmware version: {0:}, ".format(fw_version)
                      + session_name + ')')
 
@@ -305,11 +311,14 @@ def get_plot_config(scan_type: str, col: int, bxl: int, dmx_model: str,
         raise ValueError("Unknown scan type: {0!r}".format(scan_type))
 
     config["data_plot_filename"] = (
-        type_text1+'_col{0:}_bxl{1:}.png'.format(col, bxl))
+        dmx_model_name + '_' + type_text1 + '_col{0:}_bxl{1:}.png'
+        .format(col, bxl))
     config["dnl_plot_filename"] = (
-        type_text1+'DNL_col{0:}_bxl{1:}.png'.format(col, bxl))
+        dmx_model_name + '_' + type_text1 + 'DNL_col{0:}_bxl{1:}.png'
+        .format(col, bxl))
     config["inl_plot_filename"] = (
-        type_text1+'INL_col{0:}_bxl{1:}.png'.format(col, bxl))
+        dmx_model_name + '_' + type_text1 + 'INL_col{0:}_bxl{1:}.png'
+        .format(col, bxl))
     config["fig_suptitle"] = (
         type_text2 + ' non linearity for column {0:}\n'.format(col)
         + base_suptitle)
@@ -505,7 +514,8 @@ def nonlinearity(verbose: bool = False) -> None:
     This is applicable to feedback + error signals or offset + error signals.
     The type of scan is detected from the name of the scan files. The result
     is a set of plots saved in the /PLOTS directory of the session. The
-    function processes the scans of the different columns.
+    function processes the scans of the different columns, for each DMX
+    module with scan files.
 
     Parameters
     ----------
@@ -519,79 +529,93 @@ def nonlinearity(verbose: bool = False) -> None:
     # session configuration
     session_name, bxl, path_data, path_hk, path_plot = get_session_info()
 
-    # looking for DEMUX identifiers (board, model, firmware)
-    dmx_model, board_id, fw_version = rddt.read_fwVersion_dmxModel(path_hk)
-
-    # checking the number of scan files
-    files = get_scan_files(path_data)
-    if len(files) == 0:
+    # looking for the DMX modules with scan files
+    config = {"dir_path": os.path.dirname(path_data)}
+    dmx_models = gt.get_dmx_models(config, cst.scanDirName)
+    if len(dmx_models) == 0:
         raise ValueError("Error, no scan files found in this session !")
 
-    # checking the scan type (feedback or offset)
-    scan_type_ini = rddt.read_scan_type(os.path.join(path_data, files[0]))
-    if scan_type_ini == FEEDBACK:
-        scan_type_text = "FEEDBACK"
-    elif scan_type_ini == OFFSET:
-        scan_type_text = "OFFSET"
-    else:
-        raise ValueError("Unknown scan type: {0!r}".format(scan_type_ini))
+    for dmx_model_name in dmx_models:
+        # looking for DEMUX identifiers (board, model, firmware)
+        try:
+            _ , board_id, fw_version = rddt.read_fwVersion_dmxModel(
+                path_hk, dmx_model_name)
+        except ValueError as err:
+            print("  " + str(err) + " for module " + dmx_model_name)
+            continue
 
-    print("/----------------------------------------------------------")
-    print("/ Non linearity test: ERROR + " + scan_type_text)
-    print("/ Test session name: " + session_name)
-    print("/----------------------------------------------------------")
-    print("/ DEMUX model:       " + dmx_model + " {0:}".format(board_id))
-    print("/ Firmware version:  {0:}".format(fw_version))
-    print("/ Box car length:    {0:} samples".format(bxl))
-    print("/----------------------------------------------------------\n")
-
-    for col in range(cst.nColPerDemux):
-        # searching the scan files of this column
-        files = get_scan_files(path_data, col)
+        # checking the number of scan files of this module
+        files = get_scan_files(path_data, dmx_model=dmx_model_name)
         if len(files) == 0:
-            raise ValueError(
-                "Error, no scan files found for column {0:}!".format(col))
+            print("  Error, no scan files found for module "
+                  + dmx_model_name + " !")
+            continue
 
-        print("Found {0:} HDF5 file(s) for column {1:}"
-              .format(len(files), col))
+        # checking the scan type (feedback or offset)
+        scan_type_ini = rddt.read_scan_type(os.path.join(path_data, files[0]))
+        if scan_type_ini == FEEDBACK:
+            scan_type_text = "FEEDBACK"
+        elif scan_type_ini == OFFSET:
+            scan_type_text = "OFFSET"
+        else:
+            raise ValueError("Unknown scan type: {0!r}".format(scan_type_ini))
 
-        # reading and aggregating the scan data
-        scan, error, scan_type = read_scan_data(path_data, files, verbose)
+        print("/----------------------------------------------------------")
+        print("/ Non linearity test: ERROR + " + scan_type_text)
+        print("/ Test session name: " + session_name)
+        print("/ DEMUX module:      " + dmx_model_name)
+        print("/----------------------------------------------------------")
+        print("/ Firmware version:  {0:}".format(fw_version))
+        print("/ Box car length:    {0:} samples".format(bxl))
+        print("/----------------------------------------------------------\n")
 
-        # sorting the data with respect to the DAC values
-        sorted_i = np.argsort(scan)
-        scan = scan[sorted_i]
-        error = error[sorted_i]
+        for col in range(cst.nColPerDemux):
+            # searching the scan files of this column
+            files = get_scan_files(path_data, col, dmx_model_name)
+            if len(files) == 0:
+                raise ValueError(
+                    "Error, no scan files found for column {0:}!".format(col))
 
-        # checking if all DAC values are used
-        expected_array = np.arange(scan.min(), scan.max() + 1)
-        if not (expected_array == scan).all():
-            print("   Error, values are missing in the scan!")
+            print("Found {0:} HDF5 file(s) for column {1:}"
+                  .format(len(files), col))
 
-        # ignoring saturations
-        i_ok = np.where(
-            np.abs(error) < 2 ** (cst.dmxNbBitsADCError - 1) - 1)[0]
+            # reading and aggregating the scan data
+            scan, error, scan_type = read_scan_data(path_data, files, verbose)
 
-        # linear fit of the data (full range)
-        coeffs = np.polyfit(scan[i_ok], error[i_ok], 1)
-        fit = coeffs[1] + coeffs[0] * scan[i_ok]
-        deviation_lsb = error[i_ok] - fit
+            # sorting the data with respect to the DAC values
+            sorted_i = np.argsort(scan)
+            scan = scan[sorted_i]
+            error = error[sorted_i]
 
-        # computing DNL and INL
-        lsb_ideal = ((error[i_ok].max() - error[i_ok].min())
-                     / len(error[i_ok]))
-        dnl = ((error[i_ok][1:] - error[i_ok][:-1]) / lsb_ideal - 1)
+            # checking if all DAC values are used
+            expected_array = np.arange(scan.min(), scan.max() + 1)
+            if not (expected_array == scan).all():
+                print("   Error, values are missing in the scan!")
 
-        # building the plot configuration
-        config = get_plot_config(scan_type, col, bxl, dmx_model, board_id,
-                                 fw_version, session_name)
+            # ignoring saturations
+            i_ok = np.where(
+                np.abs(error) < 2 ** (cst.dmxNbBitsADCError - 1) - 1)[0]
 
-        # doing the plots
-        plot_scan_data(scan, error, fit, i_ok, coeffs, config, path_plot)
-        plot_inl(scan, deviation_lsb, i_ok, config, path_plot)
-        plot_dnl(scan, dnl, i_ok, config, path_plot)
+            # linear fit of the data (full range)
+            coeffs = np.polyfit(scan[i_ok], error[i_ok], 1)
+            fit = coeffs[1] + coeffs[0] * scan[i_ok]
+            deviation_lsb = error[i_ok] - fit
 
-        print("/---------------")
+            # computing DNL and INL
+            lsb_ideal = ((error[i_ok].max() - error[i_ok].min())
+                         / len(error[i_ok]))
+            dnl = ((error[i_ok][1:] - error[i_ok][:-1]) / lsb_ideal - 1)
+
+            # building the plot configuration
+            config = get_plot_config(scan_type, col, bxl, board_id,
+                                     fw_version, session_name, dmx_model_name)
+
+            # doing the plots
+            plot_scan_data(scan, error, fit, i_ok, coeffs, config, path_plot)
+            plot_inl(scan, deviation_lsb, i_ok, config, path_plot)
+            plot_dnl(scan, dnl, i_ok, config, path_plot)
+
+            print("/---------------")
 
 
 # -------------------------------------------------------------------------------------

@@ -115,6 +115,7 @@ def read_col_science_from_dir(
     flatten: bool = False,
     remove_dc: bool = True,
     verbose: bool = True,
+    dmx_model: str = None,
 ) -> Tuple[np.ndarray, bool]:
     """Read DEMUX science data for one column from a data directory.
 
@@ -130,6 +131,9 @@ def read_col_science_from_dir(
         If True the dc of the data is removed (default is True).
     verbose : bool, optional
         If True some text is displayed.
+    dmx_model : str, optional
+        DMX module name to look for. If given, only the files whose name
+        starts with this name are used.
 
     Returns
     -------
@@ -143,6 +147,7 @@ def read_col_science_from_dir(
         for f in os.listdir(data_path)
         if os.path.isfile(os.path.join(data_path, f))
         and f.endswith("C{0:}.h5".format(col_id))
+        and (dmx_model is None or f.startswith(dmx_model))
     ]
 
     file_exists = len(files) != 0
@@ -165,13 +170,16 @@ def read_col_science_from_dir(
     return col_data, file_exists
 
 
-def find_dump_files(data_path: str) -> list:
+def find_dump_files(data_path: str, dmx_model: str = None) -> list:
     """Return the DEMUX dump HDF5 files contained in a directory.
 
     Parameters
     ----------
     data_path : str
         Path to the data files.
+    dmx_model : str, optional
+        DMX module name to look for. If given, only the files whose name
+        starts with this name are returned.
 
     Returns
     -------
@@ -184,6 +192,7 @@ def find_dump_files(data_path: str) -> list:
         if os.path.isfile(os.path.join(data_path, f))
         and "dump" in f
         and f.endswith(".h5")
+        and (dmx_model is None or f.startswith(dmx_model))
     ]
 
     return files
@@ -536,13 +545,18 @@ def read_hk_name_from_csv(
     return df[selected_column]
 
 
-def read_fwVersion_dmxModel(path: str) -> Tuple[str, int, Any]:
+def read_fwVersion_dmxModel(
+    path: str, dmx_model_name: str = None
+) -> Tuple[str, int, Any]:
     """Read the firmware version, DMX model and board id from the HK files.
 
     Parameters
     ----------
     path : str
         Directory containing the HK files.
+    dmx_model_name : str, optional
+        Name of the DMX module to look for. If given, only the HK file whose
+        name starts with this name is used.
 
     Returns
     -------
@@ -552,6 +566,11 @@ def read_fwVersion_dmxModel(path: str) -> Tuple[str, int, Any]:
         The board id.
     fw_version : Any
         The firmware version.
+
+    Raises
+    ------
+    ValueError
+        If no HK file is found.
     """
     # Looking for the HK files
     files = [
@@ -562,6 +581,8 @@ def read_fwVersion_dmxModel(path: str) -> Tuple[str, int, Any]:
         and "DMX" in f
         and f.endswith(".csv")
     ]
+    if dmx_model_name is not None:
+        files = [f for f in files if f.startswith(dmx_model_name)]
 
     if len(files) == 0:
         raise ValueError("No HK files found")
