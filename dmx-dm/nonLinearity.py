@@ -1,6 +1,6 @@
-# ---------------------------------------------------------------------------------
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
+# ---------------------------------------------------------------------------------
 #
 #  Copyright (C) 2021-2030 Laurent Ravera, IRAP Toulouse.
 #  This file is part of the ATHENA X-IFU DRE data analysis tools software.
@@ -289,7 +289,7 @@ def get_plot_config(scan_type: str, col: int, bxl: int,
               "inl_plot_filename": None, "fig_suptitle": None,
               "fig_suptitle_dnl": None, "fig_suptitle_inl": None}
 
-    base_suptitle = ('(' + dmx_model_name + ", " 
+    base_suptitle = ('(' + dmx_model_name + ", "
                      + " {0:}".format(board_id)
                      + ", Firmware version: {0:}, ".format(fw_version)
                      + session_name + ')')
@@ -538,7 +538,7 @@ def nonlinearity(verbose: bool = False) -> None:
     for dmx_model_name in dmx_models:
         # looking for DEMUX identifiers (board, model, firmware)
         try:
-            _ , board_id, fw_version = rddt.read_fwVersion_dmxModel(
+            _, board_id, fw_version = rddt.read_fwVersion_dmxModel(
                 path_hk, dmx_model_name)
         except ValueError as err:
             print("  " + str(err) + " for module " + dmx_model_name)
