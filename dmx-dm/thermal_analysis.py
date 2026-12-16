@@ -239,7 +239,6 @@ def thermal_analysis(verbose: bool = True) -> None:
         If True, print detailed information during execution.
     """
 
-    line_str = "/---------------------------------------------------------"
     config = get_config()
 
     # Looking for the DMX modules with HK files
@@ -264,13 +263,13 @@ def thermal_analysis(verbose: bool = True) -> None:
         config["fwVersion"] = fw_version
 
         if verbose:
-            print(line_str)
+            gt.print_line_str()
             print("/ Thermal stability test: ")
             print("/ Test session name:      " + config["session_name"])
             print("/ DEMUX module:           " + dmx_model_name)
-            print(line_str)
+            gt.print_line_str()
             print("/ Firmware version:       {0:}".format(config["fwVersion"]))
-            print(line_str)
+            gt.print_line_str()
             print("\n")
 
         analyseThermalAccuracy(config, "TEMP_MAX(°C)", start=0,

@@ -560,14 +560,15 @@ def nonlinearity(verbose: bool = False) -> None:
         else:
             raise ValueError("Unknown scan type: {0!r}".format(scan_type_ini))
 
-        print("/----------------------------------------------------------")
+        gt.print_line_str()
         print("/ Non linearity test: ERROR + " + scan_type_text)
         print("/ Test session name: " + session_name)
+        gt.print_line_str()
         print("/ DEMUX module:      " + dmx_model_name)
-        print("/----------------------------------------------------------")
         print("/ Firmware version:  {0:}".format(fw_version))
+        gt.print_line_str()
         print("/ Box car length:    {0:} samples".format(bxl))
-        print("/----------------------------------------------------------\n")
+        gt.print_line_str()
 
         for col in range(cst.nColPerDemux):
             # searching the scan files of this column

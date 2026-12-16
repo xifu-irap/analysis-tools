@@ -756,3 +756,9 @@ def get_test_type_from_session_name(session_name: str) -> str:
         The test type, as found in the session name.
     """
     return session_name[16:31]
+
+
+# -----------------------------------------------------------------------
+def print_line_str():
+    print("/---------------------------------------------------------")
+    

@@ -75,15 +75,15 @@ def delayRangeAnalysis(test_type, verbose=False):
     session_name = os.path.basename(os.path.realpath(dir_path))
 
     # Looking for DEMUX identifiers (board, model, firmware)
-    dmxModel, boardId, fwVersion = rddt.read_fwVersion_dmxModel(hk_path)
+    #dmxModel, boardId, fwVersion = rddt.read_fwVersion_dmxModel(hk_path)
 
     if verbose:
         print("/----------------------------------------------------------")
         print("/ " + test_name)
         print("/ Test session name:   " + session_name)
         print("/----------------------------------------------------------")
-        print("/ DEMUX model:         " + dmxModel + " {0:}".format(boardId))
-        print("/ Firmware version:     {0:}".format(fwVersion))
+        #print("/ DEMUX model:         " + dmxModel + " {0:}".format(boardId))
+        #print("/ Firmware version:     {0:}".format(fwVersion))
         print("/----------------------------------------------------------\n")
 
 

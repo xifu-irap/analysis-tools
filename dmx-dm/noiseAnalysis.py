@@ -228,23 +228,24 @@ def noise_analysis(process_frow=False, plot_model=False, lpf=0, verbose=True):
     for dmx_model_name in dmx_models:
         # Looking for DEMUX identifiers (board, model, firmware)
         try:
-            dmx_model, board_id, fw_version = rddt.read_fwVersion_dmxModel(hk_path, dmx_model_name)
+            _, _, fw_version = rddt.read_fwVersion_dmxModel(hk_path, dmx_model_name)
         except ValueError as err:
             print("  " + str(err) + " for module " + dmx_model_name)
             continue
 
         if verbose:
-            print("/----------------------------------------------------------")
+            gt.print_line_str()
             print("/ Noise test:          " + config["setup"])
             print("/ Test session name:   " + config["session_name"])
+            gt.print_line_str()
             print("/ DEMUX module:        " + dmx_model_name)
-            print("/----------------------------------------------------------")
-            print("/ DEMUX model:         " + dmx_model + " {0:}".format(board_id))
             print("/ Firmware version:    {0:}".format(fw_version))
+            gt.print_line_str()
             print("/ Box car length:      {0:} samples".format(config["bxl"] + 1))
             print("/ Feedback:            " + config["fdbk"])
             print("/ Offset compensation: " + config["ofco"])
-            print("/----------------------------------------------------------\n")
+            gt.print_line_str()
+            print("\n")
 
         if verbose:
             print("  Processing DUMP files")
