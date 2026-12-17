@@ -450,9 +450,9 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
     # Doing the plot
     fig, ax = plt.subplots(1, 1, figsize=(8, 6))
     module_prefix = dmx_model + ' - ' if dmx_model is not None else ''
-    suptitle = module_prefix + config["setup"] + ' (Fs = ' + config["rate"] + ' in column {0:})\n'.format(col_id) \
-               + ' BXL = {0:}'.format(config["bxl"]) + ', FDBK = ' + config["fdbk"] + ', OFCO = ' + config[
-                   "ofco"]
+    suptitle = module_prefix, ' column {0:}, '.format(col_id) + config["setup"] + ' noise spectrum\nFs = '\
+        + config["rate"] + ', BXL = {0:}'.format(config["bxl"]) + ', FDBK = ' + config["fdbk"] + \
+        ', OFCO = ' + config["ofco"]
 
     fig.suptitle(suptitle, fontsize=12)
     ax.set_title(config["session_name"], fontsize=10)

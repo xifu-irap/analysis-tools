@@ -151,13 +151,11 @@ def samplingDelayAnalysis(verbose: bool = False) -> None:
                 plot_path,
                 'samplingDelay_{0:}_col{1:}_bxl{2:}.png'.format(
                     dmx_model_name, col_id, bxl))
-            title1 = ('Column {0:}, nb of averaged samples = {1:}\n'
-                      .format(col_id, bxl + 1)
-                      + '(' + dmx_model_name + ', ' + session_name + ')')
 
             fig = plt.figure(figsize=(9, 7))
-            plt.suptitle("Test of Sampling delay and boxcar length settings"
-                         + " - " + dmx_model_name)
+            plt.suptitle("Test of Sampling delay and boxcar length settings\n"
+                + dmx_model_name + ', Column {0:}, nb of averaged samples = {1:}\n'
+                .format(col_id, bxl + 1) + session_name)
 
             # #######
             # Processing the dumps
@@ -221,7 +219,6 @@ def samplingDelayAnalysis(verbose: bool = False) -> None:
                          label='Samp Delay = {0:} ns'.format(int(t[index])))
 
             ax1.set_ylabel(ylabel1)
-            ax1.set_title(title1)
             ax1.set_xlabel(xlabel)
             ax1.legend(loc='upper right')
             ax1.set_xlim([x_min, x_max])

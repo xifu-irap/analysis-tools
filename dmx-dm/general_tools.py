@@ -1,6 +1,6 @@
-# ---------------------------------------------------------------------------------
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
+# ---------------------------------------------------------------------------------
 #
 #  Copyright (C) 2021-2030 Laurent Ravera, IRAP Toulouse.
 #  This file is part of the ATHENA X-IFU DRE data analysis tools software.
@@ -79,7 +79,11 @@ def purgedir(dirname: str) -> None:
 
 # -----------------------------------------------------------------------
 def createdir(dirname: str) -> None:
-    """Create a directory if it does not exist.
+    """Create a directory, renaming an existing one with an "_oldN" suffix.
+
+    If the directory already exists, it is renamed by appending the suffix
+    "_old1", or "_old2" if "_old1" already exists, and so on. A new empty
+    directory is then created.
 
     Parameters
     ----------
@@ -90,8 +94,15 @@ def createdir(dirname: str) -> None:
     -------
     None
     """
-    if not os.path.isdir(dirname):
-        os.mkdir(dirname)
+    if os.path.isdir(dirname):
+        index = 1
+        while True:
+            old_name = dirname + "_old{0}".format(index)
+            if not os.path.exists(old_name):
+                break
+            index += 1
+        os.rename(dirname, old_name)
+    os.mkdir(dirname)
 
 
 # -----------------------------------------------------------------------
@@ -761,4 +772,3 @@ def get_test_type_from_session_name(session_name: str) -> str:
 # -----------------------------------------------------------------------
 def print_line_str():
     print("/---------------------------------------------------------")
-    

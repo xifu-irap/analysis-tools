@@ -40,6 +40,7 @@ import noiseAnalysis
 import nonLinearity
 import ofcoCoarseAnalysis
 import ofcoFineAnalysis
+import pulseShapingAnalysis
 import samplingDelayAnalysis
 import thermal_analysis
 import gain_vs_temp
@@ -63,6 +64,8 @@ def do_processing(verbose=True):
     test_type = gt.get_test_type_from_session_name(session_name)
 
     match test_type:
+        case "PULSE-SHAPING--":
+            pulseShapingAnalysis.pulseShapingAnalysis(verbose)
         case "FDBK-DELAY-----":
             delayRangeAnalysis.delayRangeAnalysis(test_type, verbose)
             delayAnalysis.delayAnalysis(test_type, 10, verbose)
