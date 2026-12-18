@@ -106,6 +106,67 @@ def createdir(dirname: str) -> None:
 
 
 # -----------------------------------------------------------------------
+def get_config() -> dict:
+    """Extract the session configuration from the directory structure.
+
+    The session name is derived from the path of the data directory, which
+    is located two levels above the current working directory. The keys
+    that depend on the test type (``setup``, ``rate``, ``bxl``, ``fdbk``,
+    ``ofco``, ``signal_name``) are only filled when they can be extracted
+    from the session name; otherwise they are omitted from the dictionary.
+
+    Returns
+    -------
+    dict
+        Configuration dictionary containing:
+            - session_name (str): Name of the session.
+            - dir_path (str): Base directory path.
+            - signal_name (str): Substring representing the signal.
+            - setup (str): Session setup, if present in the session name.
+            - rate (str): Acquisition rate placeholder, if setup is present.
+            - bxl (int): Boxcar length, if present in the session name.
+            - fdbk (str): Feedback setting, if present in the session name.
+            - ofco (str): Offset compensation, if present in the session
+              name.
+    """
+    # Data directory
+    dir_path = os.path.join("..", "..")
+
+    # Looking for the session name
+    session_name = os.path.basename(os.path.realpath(dir_path))
+
+    config = {"session_name": session_name, "dir_path": dir_path}
+
+    # Looking for the signal name
+    index_cutoff = session_name.find("_CUTOFF")
+    if index_cutoff != -1:
+        config["signal_name"] = session_name[index_cutoff + len("_CUTOFF"):].split('_')[0]
+
+    # Looking for the session setup (noise sessions only)
+    index_noise = session_name.find("_NOISE_")
+    if index_noise != -1:
+        config["setup"] = session_name[index_noise + len("_NOISE_"):].split('_')[0]
+        config["rate"] = ''
+
+    # Looking for the boxcar length value
+    index_bxl = session_name.find("_BXL")
+    if index_bxl != -1:
+        config["bxl"] = int(session_name[index_bxl + len("_BXL"):].split('_')[0])
+
+    # Looking for the feedback setting value
+    index_fdbk = session_name.find("_FDBK")
+    if index_fdbk != -1:
+        config["fdbk"] = session_name[index_fdbk + len("_FDBK"):].split('_')[0]
+
+    # Looking for the OFCO COARSE value
+    index_ofco = session_name.find("_OFCO")
+    if index_ofco != -1:
+        config["ofco"] = session_name[index_ofco + len("_OFCO"):].split('_')[0]
+
+    return config
+
+
+# -----------------------------------------------------------------------
 def get_dmx_models(config: dict, subdir: str = cst.dataDirName) -> list:
     """Determine which DMX modules have files in a directory.
 

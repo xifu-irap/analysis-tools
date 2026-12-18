@@ -36,55 +36,6 @@ import noiseAnalysisTools as nat
 import readData as rddt
 
 
-def get_config():
-    """
-    Extracts and returns a configuration dictionary from the current session name and directory structure.
-
-    This function analyzes the session name derived from the directory path to extract specific configuration details,
-    such as boxcar length, feedback settings, and coarse-grained parameter.
-
-    Returns:
-        dict: A dictionary containing the configuration extracted from the session name:
-            - session_name (str): The name of the session extracted from the directory path.
-            - dir_path (str): The base directory path.
-            - setup (str): A substring representing the session setup.
-            - rate (str): Placeholder for rate information (currently empty).
-            - bxl (int): The boxcar length extracted from the session name.
-            - fdbk (str): The feedback setting identifier extracted from the session name.
-            - ofco (str): The coarse-grained parameter extracted from the session name.
-    """
-
-    # Data directory
-    dir_path = os.path.join("..", "..")
-
-    # Looking for the session name and test configuration : "ERRO_ONLY" or "ERRO_FDBK" or "ERRO_OFCO"
-    session_name = os.path.basename(os.path.realpath(dir_path))
-
-    # Looking for boxcar length value from session name
-    index_bxl = session_name.find("BXL") + len("BXL")
-    bxl = int(session_name[index_bxl])
-
-    # Looking for FB0 value
-    txt = "_FDBK"
-    index_fdbk = session_name.find(txt) + len(txt)
-    fdbk = session_name[index_fdbk:].split('_')[0]
-
-    # Looking for OFCO COARSE value
-    txt = "_OFCO"
-    index_ofco = session_name.find(txt) + len(txt)
-    ofco = session_name[index_ofco:]
-
-    config = {"session_name": session_name,
-              "dir_path": dir_path,
-              "setup": session_name[22:31],
-              "rate": '',
-              "bxl": bxl,
-              "fdbk": fdbk,
-              "ofco": ofco
-              }
-    return config
-
-
 # Plotting noise spectral density for one column
 def plot_col_spectrum(acq_mode, config, process_frow=False, peak_detect=True,
                       plot_model=False, lpf=0, verbose=False, dmx_model=None):
@@ -217,7 +168,7 @@ def noise_analysis(process_frow=False, plot_model=False, lpf=0, verbose=True):
             testing process and file processing steps. Defaults to True.
     """
 
-    config = get_config()
+    config = gt.get_config()
 
     # Data directory
     hk_path = os.path.join(config["dir_path"], cst.hkDirName)

@@ -150,7 +150,9 @@ def pulseShapingAnalysis(verbose: bool = False) -> None:
 
         for col_id in range(cst.nColPerDemux):
             plot_file_name = os.path.join(
-                plot_path, 'pulse_shaping_col{0:}.png'.format(col_id))
+                plot_path,
+                '{0:}_pulse_shaping_col{1:}.png'.format(
+                    dmx_model_name, col_id))
             sup_title = 'Test of pulse shaping function\n' + dmx_model_name + ', column {0:}\n'.format(col_id) + session_name
 
             fig = plt.figure(figsize=(9, 7))

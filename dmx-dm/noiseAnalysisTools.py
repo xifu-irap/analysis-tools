@@ -441,7 +441,8 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
 
     plot_path = os.path.join(config["dir_path"], cst.plotDirName)
 
-    plot_file_name_base = 'noise_' + config["setup"] + '_' + config["rate"] + '_BXL' + \
+    file_prefix = dmx_model + '_' if dmx_model is not None else ''
+    plot_file_name_base = file_prefix + 'noise_' + config["setup"] + '_' + config["rate"] + '_BXL' + \
                           "{0:}".format(config["bxl"]) + '_FDBK' + config["fdbk"] + '_OFCO' + config["ofco"]
 
     col_plot_file_name = plot_file_name_base + '_c{0}'.format(col_id)
@@ -663,7 +664,8 @@ def plot_fit_spectrum(xf, col_id, config, verbose=False, dmx_model=None):
 
     config_minus_error = config["setup"][:-4] + "ONLY"
 
-    plot_file_name_base = 'noise_' + config_minus_error + '_' + config["rate"] + '_BXL' + \
+    file_prefix = dmx_model + '_' if dmx_model is not None else ''
+    plot_file_name_base = file_prefix + 'noise_' + config_minus_error + '_' + config["rate"] + '_BXL' + \
                           "{0:}".format(config["bxl"]) + '_FDBK' + config["fdbk"] + '_OFCO' + config["ofco"]
 
     col_plot_file_name = plot_file_name_base + '_c{0}'.format(col_id)

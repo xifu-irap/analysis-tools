@@ -149,7 +149,7 @@ def samplingDelayAnalysis(verbose: bool = False) -> None:
         for col_id in range(cst.nColPerDemux):
             plot_file_name = os.path.join(
                 plot_path,
-                'samplingDelay_{0:}_col{1:}_bxl{2:}.png'.format(
+                '{0:}_samplingDelay_col{1:}_bxl{2:}.png'.format(
                     dmx_model_name, col_id, bxl))
 
             fig = plt.figure(figsize=(9, 7))

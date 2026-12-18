@@ -37,34 +37,6 @@ import general_tools as gt
 import readData as rddt
 
 
-def get_config() -> Dict[str, str]:
-    """
-    Extract the configuration from the session name and directory structure.
-
-    This function analyzes the session name derived from the directory path
-    to extract the session configuration details.
-
-    Returns
-    -------
-    dict
-        Configuration dictionary extracted from the directory path:
-            - session_name (str): Name of the session.
-            - dir_path (str): Base directory path.
-    """
-
-    # Data directory
-    dirpath = os.path.join("..", "..")
-
-    # Looking for the session name
-    session_name = os.path.basename(os.path.realpath(dirpath))
-
-    config = {"session_name": session_name,
-              "dir_path": dirpath
-              }
-
-    return config
-
-
 def calculate_allan_variance(data: np.ndarray, fs: float,
                              num_blocks: int = 5) -> Tuple[List[float],
                                                            List[float],
@@ -148,7 +120,7 @@ def analyseThermalAccuracy(config: Dict[str, str], hk_name: str,
 
     path_hk = os.path.join(dirpath, cst.hkDirName)
     path_plot = os.path.join(dirpath, cst.plotDirName)
-    plot_file_name = ('thermal_stability_' + config["module"] + '_'
+    plot_file_name = (config["module"] + '_thermal_stability_'
                       + hk_name[:-4] + '.png')
     plot_full_file_name = os.path.join(path_plot, plot_file_name)
 
@@ -239,7 +211,7 @@ def thermal_analysis(verbose: bool = True) -> None:
         If True, print detailed information during execution.
     """
 
-    config = get_config()
+    config = gt.get_config()
 
     # Looking for the DMX modules with HK files
     dmx_models = gt.get_dmx_models(config, cst.hkDirName)

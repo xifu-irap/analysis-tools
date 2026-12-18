@@ -38,37 +38,6 @@ import general_tools as gt
 import readData as rddt
 
 
-def get_config() -> Dict[str, str]:
-    """Extract a configuration dictionary from the current session.
-
-    The session name is derived from the directory path and is used to
-    extract configuration details such as the signal name.
-
-    Returns
-    -------
-    dict
-        A dictionary containing the configuration:
-        - session_name (str): the session name.
-        - dir_path (str): the base directory path.
-        - signal_name (str): a substring representing the signal.
-    """
-    # data directory
-    dir_path = os.path.join("..", "..")
-
-    # looking for the session name
-    session_name = os.path.basename(os.path.realpath(dir_path))
-
-    # looking for the signal name
-    signal_name = session_name[:4]
-
-    config = {"session_name": session_name,
-              "dir_path": dir_path,
-              "signal_name": signal_name,
-              }
-
-    return config
-
-
 def riseDetect(signal: np.ndarray, threshold_pc: float = 5) -> int:
     """Detect the first rising edge of a two-level noisy signal.
 
@@ -311,7 +280,7 @@ def cutoffFreq(verbose: bool = True) -> None:
     -------
     None
     """
-    config = get_config()
+    config = gt.get_config()
 
     fc_feedback = 80e6  # cutoff frequency of feedback output
 

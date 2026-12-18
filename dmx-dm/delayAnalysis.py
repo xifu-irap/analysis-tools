@@ -188,7 +188,8 @@ def delayAnalysis(test_type: str, nb_steps_max: int = 0,
         for col_id in range(cst.nColPerDemux):
             plot_file_name = os.path.join(
                 plot_path,
-                file_name + dmx_model_name + '_col{0:}.png'.format(col_id))
+                dmx_model_name + '_' + file_name
+                + 'col{0:}.png'.format(col_id))
             ylabel = 'Dump of error signal (ADU)'
 
             files = rddt.find_dump_files(data_path, dmx_model_name)

@@ -168,7 +168,7 @@ def delayRangeAnalysis(test_type: str, verbose: bool = False) -> None:
         for colid in range(cst.nColPerDemux):
             plot_file_name = os.path.join(
                 plot_path,
-                name + '_' + dmx_model_name
+                dmx_model_name + '_' + name
                 + '_col{0:}.png'.format(colid))
 
             files = rddt.find_dump_files(data_path, dmx_model_name)
