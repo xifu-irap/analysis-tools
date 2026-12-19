@@ -106,6 +106,34 @@ def createdir(dirname: str) -> None:
 
 
 # -----------------------------------------------------------------------
+def _find_parameter_index(session_name: str, marker: str) -> int:
+    """Return the index of the first marker not followed by a dash.
+
+    The setup segment of a noise session (e.g. "FDBK-ERRO") contains the
+    same marker as the parameter segment (e.g. "FDBKP0V"), but it is
+    followed by a dash. The parameter occurrence is therefore the first
+    marker whose following character is not a dash.
+
+    Parameters
+    ----------
+    session_name : str
+        Name of the session.
+    marker : str
+        Marker string to search for.
+
+    Returns
+    -------
+    int
+        Index of the first parameter occurrence of the marker, or -1 if
+        no such occurrence is found.
+    """
+    index = session_name.find(marker)
+    while index != -1 and session_name[index + len(marker):].startswith("-"):
+        index = session_name.find(marker, index + 1)
+    return index
+
+
+# -----------------------------------------------------------------------
 def get_config() -> dict:
     """Extract the session configuration from the directory structure.
 
@@ -154,12 +182,12 @@ def get_config() -> dict:
         config["bxl"] = int(session_name[index_bxl + len("_BXL"):].split('_')[0])
 
     # Looking for the feedback setting value
-    index_fdbk = session_name.find("_FDBK")
+    index_fdbk = _find_parameter_index(session_name, "_FDBK")
     if index_fdbk != -1:
         config["fdbk"] = session_name[index_fdbk + len("_FDBK"):].split('_')[0]
 
     # Looking for the OFCO COARSE value
-    index_ofco = session_name.find("_OFCO")
+    index_ofco = _find_parameter_index(session_name, "_OFCO")
     if index_ofco != -1:
         config["ofco"] = session_name[index_ofco + len("_OFCO"):].split('_')[0]
 

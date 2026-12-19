@@ -32,7 +32,6 @@ import XTalkAnalysis
 import calibHkTemp
 import cutoffFrequency
 import delayAnalysis
-import delayRangeAnalysis
 import display_pulses
 import display_scans
 import general_tools as gt
@@ -66,17 +65,15 @@ def do_processing(verbose=True):
     match test_type:
         case "PULSE-SHAPING--":
             pulseShapingAnalysis.pulseShapingAnalysis(verbose)
-        case "FDBK-DELAY-----":
-            delayRangeAnalysis.delayRangeAnalysis(test_type, verbose)
-            delayAnalysis.delayAnalysis(test_type, 10, verbose)
-        case "OFCOMUX-DELAY--":
-            delayRangeAnalysis.delayRangeAnalysis(test_type, verbose)
-            delayAnalysis.delayAnalysis(test_type, 10, verbose)
+        case "FDBK-DELAY-DMXA" | "FDBK-DELAY-DMXB":
+            delayAnalysis.delay_analysis(test_type, 10, verbose)
+        case "OFCO-DELAY-DMXA" | "OFCO-DELAY-DMXB":
+            delayAnalysis.delay_analysis(test_type, 10, verbose)
         case "SAMP-DELAY-----":
             samplingDelayAnalysis.samplingDelayAnalysis(verbose)
         case "FDBK-ERROR-LIN-" | "OFCO-ERROR-LIN-":
             nonLinearity.nonlinearity()
-        case "NOISE-ERRO-ONLY" | "NOISE-FDBK-ERRO" | "NOISE-OFCO-ERRO":
+        case "NOISE_ERRO-ONLY" | "NOISE_FDBK-ERRO" | "NOISE_OFCO-ERRO":
             process_frow = False
             plot_model = False
             noiseAnalysis.noise_analysis(
@@ -87,7 +84,7 @@ def do_processing(verbose=True):
             )
         case "XTALK-PERP-FDBK" | "XTALK-PERP-OFCO":
             XTalkAnalysis.xtalkAnalysis(verbose)
-        case "ERRO_BANDSHAPE-":
+        case "CUTOFF_ERRO----":
             cutoffFrequency.cutoffFreq(verbose)
         case "OFCO-FINE-HRESO" | "OFCO-FINE-HRANG":
             ofcoFineAnalysis.ofcoFineResoAndRange(test_type, verbose)

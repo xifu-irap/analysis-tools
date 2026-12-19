@@ -450,8 +450,8 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
 
     # Doing the plot
     fig, ax = plt.subplots(1, 1, figsize=(8, 6))
-    module_prefix = dmx_model + ' - ' if dmx_model is not None else ''
-    suptitle = module_prefix, ' column {0:}, '.format(col_id) + config["setup"] + ' noise spectrum\nFs = '\
+    module_prefix = dmx_model if dmx_model is not None else ''
+    suptitle = module_prefix + ', column {0:}, '.format(col_id) + config["setup"] + ' noise spectrum\nFs = '\
         + config["rate"] + ', BXL = {0:}'.format(config["bxl"]) + ', FDBK = ' + config["fdbk"] + \
         ', OFCO = ' + config["ofco"]
 
@@ -546,12 +546,12 @@ def plot_spectrum(xf, spectrum, acq_mode, col_id, config, plot_model=False, lpf=
         # Saving results
         spectra_path = os.path.join(config["dir_path"], cst.spectraDirname)
         col_txt = "_col{0:}".format(col_id)
-        spectrum_file_name = os.path.join(spectra_path, config["setup"] + '_' + config["rate"] + col_txt + "_spectrum.txt")
-        spectrum_fit_file_name = os.path.join(spectra_path, config["setup"] + '_' + config["rate"] + col_txt + "_spectrum_fit.txt")
-        param_fit_file_name = os.path.join(spectra_path, config["setup"] + '_' + config["rate"] + col_txt + "_param_fit.txt")
-        gt.save_two_vectors_to_file(xf, spectrum, spectrum_file_name, label1='frequency', label2='noise_req')
-        gt.save_two_vectors_to_file(xf, one_over_f_plus_white_noise, spectrum_fit_file_name, label1='frequency',
-                                    label2='noise_req')
+        #spectrum_file_name = os.path.join(spectra_path, file_prefix + '_' + config["setup"] + '_' + config["rate"] + col_txt + "_spectrum.txt")
+        #spectrum_fit_file_name = os.path.join(spectra_path, file_prefix + '_' + config["setup"] + '_' + config["rate"] + col_txt + "_spectrum_fit.txt")
+        param_fit_file_name = os.path.join(spectra_path, file_prefix + '_' + config["setup"] + '_' + config["rate"] + col_txt + "_param_fit.txt")
+        #gt.save_two_vectors_to_file(xf, spectrum, spectrum_file_name, label1='frequency', label2='noise_req')
+        #gt.save_two_vectors_to_file(xf, one_over_f_plus_white_noise, spectrum_fit_file_name, label1='frequency',
+        #                            label2='noise_req')
         gt.save_two_vectors_to_file(np.array([one_over_f_at_one_hz]), np.array([white_noise]), param_fit_file_name,
                                     label1='one_over_f_at_one_hz', label2='white_noise')
 

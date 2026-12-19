@@ -119,13 +119,7 @@ def plot_acq_mode_col_spectrum(xf, power_spectrum, acq_mode, config,
     xf = xf[1:]  # Removing f=0 to make log scale plots easier to manage
     spectrum = np.sqrt(power_spectrum[:, 1:] / rbw)
 
-    spectra_path = os.path.join(config["dir_path"], cst.spectraDirname)
-    gt.createdir(spectra_path)
     error_spectra_path = os.path.join(config["dir_path"], cst.errorSpectraDirname)
-
-    # Creation of a directory for the plot files
-    plot_path = os.path.join(config["dir_path"], cst.plotDirName)
-    gt.createdir(plot_path)
 
     if config["setup"] == "ERRO-ONLY":
         substract_error = False
@@ -146,7 +140,7 @@ def plot_acq_mode_col_spectrum(xf, power_spectrum, acq_mode, config,
             # Soustraction du spectre du signal d'erreur si disponible
             error_param_fit_file_name = os.path.join(error_spectra_path, "ERRO-ONLY_"
                                                      + config["rate"] + "_col{0:}_param_fit.txt".format(col_id))
-            print(error_param_fit_file_name)
+
             if os.path.isfile(error_param_fit_file_name):
                 print(col_id)
                 nat.plot_fit_spectrum(xf, col_id, config, verbose, dmx_model=dmx_model)
@@ -172,6 +166,14 @@ def noise_analysis(process_frow=False, plot_model=False, lpf=0, verbose=True):
 
     # Data directory
     hk_path = os.path.join(config["dir_path"], cst.hkDirName)
+
+    # Creation of a directory for the plot files
+    plot_path = os.path.join(config["dir_path"], cst.plotDirName)
+    gt.createdir(plot_path)
+
+    # Creation of a directory to save the spectra fits
+    spectra_path = os.path.join(config["dir_path"], cst.spectraDirname)
+    gt.createdir(spectra_path)
 
     # Looking for the DMX modules with data files
     dmx_models = gt.get_dmx_models(config, cst.dataDirName)
